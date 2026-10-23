@@ -5,13 +5,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
 
 import jakarta.validation.constraints.*;
 
 import lombok.*;
 
-import java.math.BigDecimal;
+import java.util.List;
 import java.util.Set;
 
 @Data
@@ -32,18 +31,19 @@ public class Room{
     private String code; //Required
     @Column(nullable = false)
     private String name; //Required
+    @Column(nullable = false)
+    private String building; //Required
     @Min(value = 1, message = "Value must be at least 1") // This doesn't work. Do we need validation dependency?
     @Column(nullable = false)
     private Integer capacity; //Required, 1 or more.
     @Enumerated(EnumType.STRING)
-    private Enum<RoomType> type; // Enum: STUDY_ROOM, LAB, MEETING_ROOM, LECTURE_HALL.
+    private RoomType type; // Enum: STUDY_ROOM, LAB, MEETING_ROOM, LECTURE_HALL.
     private Boolean accessible; // Wheelchair accessible
-    @ElementCollection
-    @Enumerated(EnumType.STRING)
-    @CollectionTable(
-            joinColumns = @JoinColumn(name = "room_id")
-    )
+
+    @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<RoomFeature> features; // Enum: PROJECTOR, WHITEBOARD, VIDEO_CONFERENCE, COMPUTERS. Stored in its own table, not as a comma-separated string.
+
+
     @Builder.Default
     private Boolean active = true; // Defaults to true.
 

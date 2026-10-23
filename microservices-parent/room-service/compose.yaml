@@ -1,9 +1,66 @@
+# Run from microservices-parent (project name comes from the parent compose.yaml):
+#   docker compose up -d
+#   docker compose up -d --build
 services:
-  postgres:
-    image: 'postgres:latest'
-    environment:
-      - 'POSTGRES_DB=mydatabase'
-      - 'POSTGRES_PASSWORD=secret'
-      - 'POSTGRES_USER=myuser'
+  Room-service:
+    # Build from parent context (because it's a multi-module Gradle project)
+    build:
+      context: ..                    # Go up to microservices-parent folder
+      dockerfile: room-service/Dockerfile
+
+    container_name: room-service
+    restart: unless-stopped
     ports:
-      - '5432'
+      - "8090:8090"
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-room:5432/room_service
+      SPRING_DATASOURCE_USERNAME: room_user
+      SPRING_DATASOURCE_PASSWORD: room_password
+
+    # Waits for Postgres to be fully ready before starting the Spring Boot app
+    depends_on:
+      postgres-room:
+        condition: service_healthy
+
+  postgres-room:
+    # Pinned: the /var/lib/postgresql/data mount below is the layout for Postgres <= 17.
+    # 18+ moved PGDATA to /var/lib/postgresql/<major>/docker, so :latest would break this mount.
+    image: postgres:17
+    container_name: postgres-room
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: room_service
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5440:5432"
+    volumes:
+      - postgres_room_data:/var/lib/postgresql/data
+      # Runs once on first startup (empty volume). Creates the room_user application account.
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d room_service"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: room-pgadmin
+    restart: unless-stopped
+    ports:
+      - "5060:80"     # Access at http://localhost:5060
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@comp3095.ca
+      PGADMIN_DEFAULT_PASSWORD: password
+    depends_on:
+      postgres-room:
+        condition: service_healthy
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+
+volumes:
+  postgres_room_data:
+  pgadmin_data:

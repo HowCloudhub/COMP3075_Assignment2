@@ -7,7 +7,8 @@ import java.util.List;
 
 public interface RoomService {
     RoomResponse createRoom(RoomRequest roomRequest);
+    RoomResponse getRoomById(Long roomId);
     List<RoomResponse> getAllRooms();
-    String updateRoom(Long roomId, RoomRequest roomRequest);
+    Long updateRoom(Long roomId, RoomRequest roomRequest);
     void deleteRoom(Long roomId);
 }
