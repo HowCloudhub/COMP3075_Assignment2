@@ -2,7 +2,7 @@
 #   docker compose up -d
 #   docker compose up -d --build
 services:
-  Room-service:
+  room-service:
     # Build from parent context (because it's a multi-module Gradle project)
     build:
       context: ..                    # Go up to microservices-parent folder
@@ -11,7 +11,7 @@ services:
     container_name: room-service
     restart: unless-stopped
     ports:
-      - "8090:8090"
+      - "8082:8082"
     environment:
       SPRING_PROFILES_ACTIVE: local
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-room:5432/room_service
@@ -34,7 +34,7 @@ services:
       POSTGRES_USER: admin
       POSTGRES_PASSWORD: password
     ports:
-      - "5440:5432"
+      - "5432:5432"
     volumes:
       - postgres_room_data:/var/lib/postgresql/data
       # Runs once on first startup (empty volume). Creates the room_user application account.
@@ -51,7 +51,7 @@ services:
     container_name: room-pgadmin
     restart: unless-stopped
     ports:
-      - "5060:80"     # Access at http://localhost:5060
+      - "8888:80"     # Access at http://localhost:5060
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@comp3095.ca
       PGADMIN_DEFAULT_PASSWORD: password

@@ -14,7 +14,7 @@ COPY ./gradle ./gradle
 # === Copy build descriptors for ALL modules (Gradle configures every module in
 #     settings.gradle.kts at startup, even when only one module is being built) ===
 COPY ./room-service/build.gradle.kts   ./room-service/build.gradle.kts
-COPY ./product-service/build.gradle.kts ./product-service/build.gradle.kts
+COPY ./room-service/build.gradle.kts ./room-service/build.gradle.kts
 
 # === Copy source only for the module being built ===
 COPY ./room-service/src ./room-service/src
